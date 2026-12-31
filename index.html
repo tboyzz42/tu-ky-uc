@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tủ Ký Ức</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --wood-dark: #2a1911;
+      --wood-mid: #472b1b;
+      --wood-light: #6a432a;
+      --brass-light: #f3d78a;
+      --brass-mid: #c99a3b;
+      --brass-dark: #7a5818;
+      --paper: #f3e6c8;
+      --paper-edge: #d8c296;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+      color: #f6ebd4;
+      background:
+        radial-gradient(circle at 50% 10%, rgba(255, 204, 120, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 90%, rgba(160, 95, 40, 0.12), transparent 50%),
+        linear-gradient(180deg, #1b120d 0%, #120b08 100%);
+      overflow-x: hidden;
+    }
+
+    .font-serif-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Warm lamp glow vignette */
+    .lamp-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 18%, rgba(255, 214, 140, 0.10), transparent 55%),
+                  radial-gradient(circle at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.65) 100%);
+      z-index: 1;
+    }
+
+    /* Wood grain texture */
+    .wood-cabinet {
+      background:
+        repeating-linear-gradient(
+          92deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 2px,
+          transparent 2px,
+          transparent 7px
+        ),
+        repeating-linear-gradient(
+          89deg,
+          rgba(0, 0, 0, 0.14) 0px,
+          rgba(0, 0, 0, 0.14) 3px,
+          transparent 3px,
+          transparent 12px
+        ),
+        linear-gradient(160deg, #573521 0%, #3d2416 45%, #2a180f 100%);
+      border: 6px solid #24140c;
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.75),
+        inset 0 2px 3px rgba(255, 215, 160, 0.22),
+        inset 0 -6px 14px rgba(0, 0, 0, 0.6);
+    }
+
+    .drawer-face {
+      position: relative;
+      background:
+        repeating-linear-gradient(
+          2deg,
+          rgba(255, 220, 170, 0.025) 0px,
+          rgba(255, 220, 170, 0.025) 2px,
+          transparent 2px,
+          transparent 9px
+        ),
+        linear-gradient(180deg, #654028 0%, #4b2d1b 55%, #3b2214 100%);
+      border: 2px solid #22130b;
+      border-radius: 10px;
+      box-shadow:
+        inset 0 2px 2px rgba(255, 225, 175, 0.22),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.55),
+        0 8px 16px rgba(0, 0, 0, 0.48);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+      cursor: pointer;
+    }
+
+    .drawer-face:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 225, 175, 0.3),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.5),
+        0 12px 22px rgba(0, 0, 0, 0.6);
+      filter: brightness(1.06);
+    }
+
+    .drawer-face:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .brass-plaque {
+      background: linear-gradient(135deg, #f3d78a 0%, #c99a3b 45%, #8c651c 100%);
+      color: #2c1a06;
+      border: 1px solid #5c3f0e;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.5),
+        0 2px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .brass-knob {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #fff0b8 0%, #d4a443 38%, #7a5818 82%, #473108 100%);
+      border: 1px solid #4a3108;
+      box-shadow:
+        0 5px 8px rgba(0, 0, 0, 0.6),
+        inset 0 2px 3px rgba(255, 255, 255, 0.55);
+    }
+
+    .brass-btn {
+      background: linear-gradient(180deg, #dfba64 0%, #b58429 100%);
+      color: #271705;
+      border: 1px solid #6e4e12;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 245, 200, 0.65),
+        0 3px 8px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .brass-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .brass-btn:active {
+      transform: translateY(1px);
+    }
+
+    .drawer-inner {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 210, 160, 0.02) 0px,
+          rgba(255, 210, 160, 0.02) 3px,
+          transparent 3px,
+          transparent 11px
+        ),
+        radial-gradient(circle at 50% 45%, #4d301d 0%, #2a180d 80%, #1c1008 100%);
+      border: 8px solid #2b190f;
+      box-shadow:
+        inset 0 16px 40px rgba(0, 0, 0, 0.78),
+        0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .vintage-paper {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.45), transparent 50%),
+        linear-gradient(160deg, #f6ead0 0%, #e7d1a5 65%, #d6bc8b 100%);
+      color: #3a2614;
+      border: 1px solid #b59865;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .hint-glow {
+      animation: pulseGlow 1.5s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 100, 0.55), 0 8px 18px rgba(0,0,0,0.5); }
+      50% { box-shadow: 0 0 0 8px rgba(250, 204, 100, 0), 0 0 24px rgba(250, 204, 100, 0.75); }
+    }
+
+    .shake {
+      animation: shakeAnim 0.4s ease-in-out;
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .zoom-enter {
+      animation: zoomIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes zoomIn {
+      from { opacity: 0; transform: scale(0.86) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .inv-slot {
+      background: linear-gradient(180deg, rgba(40, 24, 15, 0.92), rgba(24, 14, 9, 0.95));
+      border: 1px solid rgba(201, 154, 59, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .inv-slot.selected {
+      border-color: #f6d983;
+      box-shadow: 0 0 0 2px rgba(246, 217, 131, 0.45), 0 0 18px rgba(246, 217, 131, 0.35);
+      transform: translateY(-3px);
+      background: linear-gradient(180deg, rgba(84, 54, 24, 0.95), rgba(45, 28, 12, 0.98));
+    }
+
+    .desk-surface {
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 198, 110, 0.14), transparent 60%),
+        linear-gradient(180deg, #2b1b12 0%, #1d120b 100%);
+      border-top: 2px solid rgba(201, 154, 59, 0.25);
+    }
+
+    .gear-spin {
+      animation: spin 6s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .toast-anim {
+      animation: toastIn 0.3s ease-out;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    .animate-pulse {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .5; }
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen relative">
+  <div class="lamp-overlay"></div>
+
+  <!-- Header -->
+  <header class="relative z-10 w-full max-w-5xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+    <div>
+      <h1 class="font-serif-title text-3xl sm:text-4xl font-bold tracking-wide text-amber-200 drop-shadow">
+        Tủ Ký Ức
+      </h1>
+      <p class="text-xs sm:text-sm text-amber-100/70">Chạm từng ngăn kéo để khám phá manh mối</p>
+    </div>
+
+    <div class="flex items-center gap-2 flex-wrap justify-end">
+      <button id="btn-hint" class="brass-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5" title="Gợi ý">
+        <span>💡</span><span>Gợi ý</span>
+      </button>
+      <button id="btn-mute" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-stone-900/80 border border-amber-500/35 text-amber-100 hover:bg-stone-800 transition" title="Bật/tắt âm thanh">
+        🔊 Âm thanh
+      </button>
+      <button id="btn-reset" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-stone-900/80 border border-amber-500/35 text-amber-100 hover:bg-stone-800 transition" title="Chơi lại từ đầu">
+        ↺ Chơi lại
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 py-3 flex flex-col items-center justify-center">
+    <!-- Hint Banner -->
+    <div id="hint-box" class="hidden w-full max-w-2xl mb-3 px-4 py-3 rounded-xl bg-amber-950/90 border border-amber-400/50 text-amber-100 shadow-lg flex items-start justify-between gap-3">
+      <div>
+        <div id="hint-tier" class="text-[11px] uppercase tracking-wider text-amber-300 font-semibold">Gợi ý tầng 1</div>
+        <p id="hint-text" class="text-sm mt-0.5 leading-relaxed"></p>
+      </div>
+      <button id="btn-close-hint" class="text-amber-300 hover:text-white text-lg leading-none px-1">&times;</button>
+    </div>
+
+    <!-- Cabinet Overview -->
+    <section id="cabinet-view" class="w-full max-w-2xl transition-all duration-300">
+      <div class="wood-cabinet rounded-2xl p-4 sm:p-6">
+        <div class="flex items-center justify-between mb-4 px-1">
+          <span class="text-xs uppercase tracking-[0.22em] text-amber-200/70">Bàn làm việc gỗ sồi</span>
+          <span id="progress-badge" class="text-xs px-2.5 py-1 rounded-full bg-black/40 border border-amber-500/30 text-amber-200">
+            Đã mở: 0 / 6
+          </span>
+        </div>
+
+        <div id="drawer-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+      <!-- Desk shadow base -->
+      <div class="mx-auto w-[92%] h-4 rounded-b-full bg-black/60 blur-md -mt-1"></div>
+    </section>
+
+    <!-- Zoomed Drawer View -->
+    <section id="zoom-view" class="hidden w-full max-w-2xl zoom-enter">
+      <div class="flex items-center justify-between mb-3">
+        <button id="btn-back" class="px-3.5 py-2 rounded-lg bg-stone-900/90 border border-amber-400/40 text-amber-100 hover:bg-stone-800 text-sm font-medium flex items-center gap-2 transition">
+          <span>←</span><span>Quay lại</span>
+          <span class="hidden sm:inline text-[11px] text-amber-200/60">(ESC)</span>
+        </button>
+        <div id="zoom-title" class="font-serif-title text-2xl sm:text-3xl font-bold text-amber-200">Ngăn kéo</div>
+      </div>
+
+      <div id="zoom-content" class="drawer-inner rounded-2xl p-5 sm:p-8 min-h-[340px] sm:min-h-[380px] flex flex-col items-center justify-center relative overflow-hidden">
+        <!-- Interactive puzzle content injected by JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Persistent Bottom Inventory -->
+  <footer class="relative z-10 desk-surface w-full px-4 py-3 mt-auto">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
+      <div class="text-xs uppercase tracking-widest text-amber-200/75 whitespace-nowrap font-semibold">
+        Túi đồ:
+      </div>
+      <div id="inventory-bar" class="flex-1 w-full flex items-center justify-center sm:justify-start gap-2.5 overflow-x-auto pb-1 sm:pb-0 min-h-[58px]">
+        <!-- Inventory items injected by JS -->
+      </div>
+      <div id="selected-hint" class="text-[11px] text-amber-200/70 hidden sm:block whitespace-nowrap">
+        Chọn vật phẩm để sử dụng
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-amber-950/95 border border-amber-400/60 text-amber-100 text-sm font-medium shadow-2xl toast-anim">
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="wood-cabinet rounded-2xl p-6 max-w-sm w-full text-center">
+      <h2 class="font-serif-title text-2xl font-bold text-amber-200 mb-2">Chơi lại từ đầu?</h2>
+      <p class="text-sm text-amber-100/80 mb-5">Toàn bộ tiến trình và vật phẩm đã lưu sẽ được đặt lại.</p>
+      <div class="flex items-center justify-center gap-3">
+        <button id="btn-cancel-reset" class="px-4 py-2 rounded-lg bg-stone-800 border border-amber-500/30 text-amber-100 text-sm hover:bg-stone-700">Hủy</button>
+        <button id="btn-confirm-reset" class="brass-btn px-4 py-2 rounded-lg text-sm font-semibold">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================
+       Audio Engine (Web Audio API)
+       ========================= */
+    const Sound = (() => {
+      let ctx = null;
+      let muted = false;
+
+      function ensureCtx() {
+        if (muted) return null;
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          ctx = new AudioCtx();
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      function setMuted(val) { muted = val; }
+      function isMuted() { return muted; }
+
+      function playWoodSlide() {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const bufferSize = c.sampleRate * 0.18;
+        const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+        }
+        const noise = c.createBufferSource();
+        noise.buffer = buffer;
+        const filter = c.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(220, now);
+        filter.frequency.exponentialRampToValueAtTime(110, now + 0.18);
+        const gain = c.createGain();
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+        noise.connect(filter).connect(gain).connect(c.destination);
+        noise.start(now);
+      }
+
+      function playBrassClick() {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1100, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.06);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain).connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      }
+
+      function playGearTurn() {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.05);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain).connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.065);
+      }
+
+      function playError() {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.linearRampToValueAtTime(115, now + 0.16);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain).connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      }
+
+      function playChime() {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+          gain.gain.setValueAtTime(0.14, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.65);
+          osc.connect(gain).connect(c.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.7);
+        });
+      }
+
+      function playMusicBoxMelody() {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const notes = [659.25, 587.33, 523.25, 587.33, 659.25, 783.99, 659.25, 523.25];
+        notes.forEach((freq, i) => {
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.24);
+          gain.gain.setValueAtTime(0.13, now + i * 0.24);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.24 + 0.55);
+          osc.connect(gain).connect(c.destination);
+          osc.start(now + i * 0.24);
+          osc.stop(now + i * 0.24 + 0.6);
+        });
+      }
+
+      return { setMuted, isMuted, playWoodSlide, playBrassClick, playGearTurn, playError, playChime, playMusicBoxMelody, ensureCtx };
+    })();
+
+    /* =========================
+       Game Constants & Items
+       ========================= */
+    const STORAGE_KEY = 'tu_ky_uc_save_v1';
+
+    const ITEMS = {
+      brassKey: { id: 'brassKey', name: 'Chìa khóa đồng', icon: '🗝️' },
+      smallGear: { id: 'smallGear', name: 'Bánh răng nhỏ', icon: '⚙️' },
+      magnifier: { id: 'magnifier', name: 'Kính lúp', icon: '🔍' },
+      arrowNote: { id: 'arrowNote', name: 'Mảnh giấy mật mã', icon: '📜' },
+      clockKnob: { id: 'clockKnob', name: 'Núm đồng hồ', icon: 'Knob' },
+      goldenKey: { id: 'goldenKey', name: 'Chìa khóa Vàng', icon: '🔑' },
+      memoryFragment1: { id: 'memoryFragment1', name: 'Mảnh ký ức 1', icon: '✧' },
+      memoryFragment2: { id: 'memoryFragment2', name: 'Mảnh ký ức 2', icon: '✧' },
+      memoryFragment3: { id: 'memoryFragment3', name: 'Mảnh ký ức 3', icon: '✧' }
+    };
+
+    const SYMBOLS = ['🌙', '⭐', '☀️']; // Trăng, Sao, Mặt trời
+    const COLOR_ORDER = ['Đỏ', 'Vàng', 'Xanh', 'Tím'];
+    const COLOR_MAP = {
+      'Đỏ': '#dc2626',
+      'Vàng': '#eab308',
+      'Xanh': '#2563eb',
+      'Tím': '#9333ea'
+    };
+
+    const DRAWERS = [
+      { id: 1, title: 'Ngăn 1: Bưu thiếp cũ', plaque: 'I', symbol: '✉' },
+      { id: 2, title: 'Ngăn 2: Khóa đồng', plaque: 'II', symbol: '⚙' },
+      { id: 3, title: 'Ngăn 3: Khóa số', plaque: 'III', symbol: '◷' },
+      { id: 4, title: 'Ngăn 4: Mực ẩn', plaque: 'IV', symbol: '✦' },
+      { id: 5, title: 'Ngăn 5: Hộp nhạc', plaque: 'V', symbol: '♪' },
+      { id: 6, title: 'Ngăn 6: Ký ức cuối', plaque: 'VI', symbol: '♛' },
+      { id: 7, title: 'Ngăn 7: Bí mật', plaque: 'VII', symbol: '✧', hidden: true }
+    ];
+
+    function defaultState() {
+      // Generate or load seed for this playthrough
+      let seed = localStorage.getItem('tu_ky_uc_seed');
+      if (!seed) {
+        seed = Math.random().toString(36).substring(2, 10);
+        localStorage.setItem('tu_ky_uc_seed', seed);
+      }
+      const rng = mulberry32(hashString(seed));
+
+      // Randomized targets per seed
+      const d3Code = [Math.floor(rng() * 10), Math.floor(rng() * 10), Math.floor(rng() * 10)];
+      const colorOrder = shuffleArray(['Đỏ', 'Vàng', 'Xanh', 'Tím'], rng);
+      const simonSequence = generateSimonSequence(5, rng);
+      const d2Target = [0, 1, 2]; // Keep fixed: 🌙 ⭐ ☀️ (from drawer 1 clue)
+      const cipherMap = generateCipherMap(rng);
+
+      // Hidden memory fragments
+      const memoryFragments = { f1: false, f2: false, f3: false };
+
+      return {
+        startedAt: Date.now(),
+        completedAt: null,
+        openDrawer: null,
+        selectedItem: null,
+        inventory: [],
+        seed: seed,
+        collected: {
+          brassKey: false,
+          smallGear: false,
+          magnifier: false,
+          arrowNote: false,
+          clockKnob: false,
+          goldenKey: false,
+          memoryFragment1: false,
+          memoryFragment2: false,
+          memoryFragment3: false
+        },
+        unlocked: {
+          d1: true,
+          d2: false,
+          d3: false,
+          d4: true,
+          d5: false,
+          d6: false,
+          d7: false
+        },
+        puzzles: {
+          d2Rings: [2, 0, 1],
+          d2Solved: false,
+          d2Attempts: 0,
+          d3Code: [0, 0, 0],
+          d3Target: d3Code,
+          watchGearPlaced: false,
+          watchHour: 12,
+          watchMinute: 0,
+          watchSolved: false,
+          simonSequence: simonSequence,
+          simonStep: 0,
+          simonPlaying: false,
+          simonInput: [],
+          d4Revealed: false,
+          d5Input: [],
+          colorOrder: colorOrder,
+          musicKnobPlaced: false,
+          musicPlayed: false,
+          slidingPuzzle: generateSlidingPuzzle(rng),
+          slidingSolved: false,
+          cipherMap: cipherMap,
+          cipherRevealed: false,
+          memoryFragments: memoryFragments
+        },
+        hintLevel: 0,
+        lastHintKey: ''
+      };
+    }
+
+    // Seeded RNG
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+    function hashString(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = Math.imul(31, hash) + str.charCodeAt(i) | 0;
+      }
+      return hash;
+    }
+    function shuffleArray(arr, rng) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function generateSimonSequence(len, rng) {
+      const symbols = ['🌙', '⭐', '☀️'];
+      return Array.from({ length: len }, () => symbols[Math.floor(rng() * 3)]);
+    }
+    function generateCipherMap(rng) {
+      const symbols = ['△', '□', '○', '◇', '⯀', '⯁'];
+      const colors = ['Đỏ', 'Vàng', 'Xanh', 'Tím'];
+      const map = {};
+      colors.forEach(c => {
+        map[c] = symbols[Math.floor(rng() * symbols.length)];
+      });
+      return map;
+    }
+    function generateSlidingPuzzle(rng) {
+      // 3x3 sliding puzzle, start from solved and shuffle with valid moves
+      let board = [1,2,3,4,5,6,7,8,0];
+      const moves = [
+        [1,3], [0,2,4], [1,5],
+        [0,4,6], [1,3,5,7], [2,4,8],
+        [3,7], [4,6,8], [5,7]
+      ];
+      let empty = 8;
+      for (let i = 0; i < 100; i++) {
+        const valid = moves[empty];
+        const next = valid[Math.floor(rng() * valid.length)];
+        [board[empty], board[next]] = [board[next], board[empty]];
+        empty = next;
+      }
+      return board;
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const defaults = defaultState();
+        // Merge deeply
+        return {
+          ...defaults,
+          ...parsed,
+          seed: parsed.seed || defaults.seed,
+          collected: { ...defaults.collected, ...(parsed.collected || {}) },
+          unlocked: { ...defaults.unlocked, ...(parsed.unlocked || {}) },
+          puzzles: { ...defaults.puzzles, ...(parsed.puzzles || {}) }
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    /* =========================
+       Helpers
+       ========================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function addItem(itemId) {
+      if (state.collected[itemId]) return;
+      state.collected[itemId] = true;
+      state.inventory.push(itemId);
+      saveState();
+      Sound.playChime();
+      showToast(`Đã nhặt: ${ITEMS[itemId].name}`);
+      renderInventory();
+    }
+
+    function formatDuration(ms) {
+      const totalSec = Math.max(1, Math.floor(ms / 1000));
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${m} phút ${s} giây`;
+    }
+
+    function triggerShake(el) {
+      if (!el) return;
+      el.classList.remove('shake');
+      void el.offsetWidth;
+      el.classList.add('shake');
+    }
+
+    function getItemIconHtml(id) {
+      if (id === 'clockKnob') {
+        return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-br from-amber-200 to-amber-700 border border-amber-900 shadow text-[10px] font-bold text-amber-950">◉</span>`;
+      }
+      if (id.startsWith('memoryFragment')) {
+        return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-br from-violet-400 to-purple-600 border border-purple-900 shadow text-[12px] font-bold text-white">✧</span>`;
+      }
+      return `<span class="text-xl leading-none">${ITEMS[id].icon}</span>`;
+    }
+
+    function countOpenedDrawers() {
+      let c = 0;
+      for (let i = 1; i <= 7; i++) {
+        if (state.unlocked['d' + i]) c++;
+      }
+      return c;
+    }
+
+    /* =========================
+       Rendering: Overview & Inventory
+       ========================= */
+    function renderCabinet() {
+      const grid = document.getElementById('drawer-grid');
+      const badge = document.getElementById('progress-badge');
+      const totalDrawers = state.unlocked.d7 ? 7 : 6;
+      badge.textContent = `Đã mở: ${countOpenedDrawers()} / ${totalDrawers}`;
+
+      // Filter drawers - show d7 only if unlocked
+      const visibleDrawers = DRAWERS.filter(d => d.id !== 7 || state.unlocked.d7);
+
+      grid.innerHTML = visibleDrawers.map(d => {
+        const isOpen = state.unlocked['d' + d.id];
+        let lockLabel = 'Mở';
+        if (!isOpen) {
+          if (d.id === 2) lockLabel = 'Ổ khóa đồng';
+          else if (d.id === 3) lockLabel = 'Khóa 3 số';
+          else if (d.id === 5) lockLabel = 'Khóa 4 màu';
+          else if (d.id === 6) lockLabel = 'Khóa Vàng';
+          else if (d.id === 7) lockLabel = 'Bí mật';
+        }
+
+        return `
+          <button data-drawer="${d.id}" class="drawer-face p-3 sm:p-4 flex flex-col items-center justify-between min-h-[138px] sm:min-h-[155px] text-center ${d.id === 7 ? 'ring-2 ring-violet-400/50' : ''}">
+            <div class="brass-plaque px-2.5 py-0.5 rounded text-[11px] font-bold tracking-widest ${d.id === 7 ? 'bg-gradient-to-r from-violet-500 to-purple-600 text-gray-900' : ''}">
+              ${d.plaque}
+            </div>
+            <div class="my-2 flex flex-col items-center gap-1.5">
+              <div class="brass-knob flex items-center justify-center text-amber-950/80 text-sm font-bold ${d.id === 7 ? 'bg-gradient-to-br from-violet-300 to-purple-500' : ''}">
+                ${isOpen ? d.symbol : '🔒'}
+              </div>
+              <div class="text-xs font-medium text-amber-100/90 leading-tight">${d.title.replace(/^Ngăn \d+: /, '')}</div>
+            </div>
+            <div class="text-[10px] px-2 py-0.5 rounded-full ${isOpen ? 'bg-emerald-900/60 text-emerald-200 border border-emerald-500/30' : 'bg-black/45 text-amber-300/85 border border-amber-500/25'}">
+              ${lockLabel}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-drawer]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.drawer);
+          openDrawer(id);
+        });
+      });
+    }
+
+    function renderInventory() {
+      const bar = document.getElementById('inventory-bar');
+      if (state.inventory.length === 0) {
+        bar.innerHTML = `<div class="text-xs text-amber-100/45 italic">Chưa có vật phẩm nào...</div>`;
+        return;
+      }
+
+      bar.innerHTML = state.inventory.map(id => {
+        const selected = state.selectedItem === id;
+        return `
+          <button data-item="${id}" class="inv-slot ${selected ? 'selected' : ''} px-3 py-2 rounded-xl flex items-center gap-2 shrink-0">
+            ${getItemIconHtml(id)}
+            <span class="text-xs font-medium text-amber-100 whitespace-nowrap">${ITEMS[id].name}</span>
+          </button>
+        `;
+      }).join('');
+
+      bar.querySelectorAll('[data-item]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.item;
+          Sound.playBrassClick();
+          state.selectedItem = state.selectedItem === id ? null : id;
+          saveState();
+          renderInventory();
+        });
+      });
+    }
+
+    /* =========================
+       Navigation: Zoom In / Out
+       ========================= */
+    function openDrawer(id) {
+      Sound.playWoodSlide();
+      state.openDrawer = id;
+      state.hintLevel = 0;
+      document.getElementById('hint-box').classList.add('hidden');
+      document.getElementById('cabinet-view').classList.add('hidden');
+      const zoomView = document.getElementById('zoom-view');
+      zoomView.classList.remove('hidden');
+      zoomView.classList.remove('zoom-enter');
+      void zoomView.offsetWidth;
+      zoomView.classList.add('zoom-enter');
+
+      const d = DRAWERS.find(x => x.id === id);
+      document.getElementById('zoom-title').textContent = d.title;
+      renderDrawerContent(id);
+    }
+
+    function closeDrawer() {
+      if (state.openDrawer === null) return;
+      Sound.playWoodSlide();
+      state.openDrawer = null;
+      state.hintLevel = 0;
+      document.getElementById('hint-box').classList.add('hidden');
+      document.getElementById('zoom-view').classList.add('hidden');
+      document.getElementById('cabinet-view').classList.remove('hidden');
+      renderCabinet();
+    }
+
+    /* =========================
+       Drawer Content & Puzzles
+       ========================= */
+    function renderDrawerContent(id) {
+      const container = document.getElementById('zoom-content');
+      if (id === 1) renderDrawer1(container);
+      else if (id === 2) renderDrawer2(container);
+      else if (id === 3) renderDrawer3(container);
+      else if (id === 4) renderDrawer4(container);
+      else if (id === 5) renderDrawer5(container);
+      else if (id === 6) renderDrawer6(container);
+      else if (id === 7) renderDrawer7(container);
+    }
+
+    // Drawer 1: Faded postcard, brass key, clue 03:45 & Trăng - Sao - Mặt trời
+    function renderDrawer1(el) {
+      el.innerHTML = `
+        <div class="w-full max-w-lg grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+          <div class="vintage-paper rounded-xl p-4 rotate-[-1.5deg] relative">
+            <div class="text-[10px] uppercase tracking-widest text-amber-900/70 font-semibold mb-1">Bưu thiếp cũ</div>
+            <p class="font-serif-title text-lg font-bold text-amber-950 leading-snug">
+              "Nhớ quay về đúng lúc <span class="underline decoration-amber-700">03:45</span>..."
+            </p>
+            <div class="mt-3 pt-2 border-t border-amber-900/20 text-xs text-amber-900/85">
+              Thứ tự bầu trời:<br/>
+              <span class="text-base font-semibold tracking-wider">🌙 Trăng → ⭐ Sao → ☀️ Mặt trời</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center justify-center gap-3 p-4 rounded-xl bg-black/30 border border-amber-500/20">
+            ${!state.collected.brassKey ? `
+              <p class="text-xs text-amber-100/80 text-center">Có một vật gì đó lấp lánh dưới góc tủ:</p>
+              <button id="pick-brass-key" class="brass-btn px-4 py-3 rounded-xl flex items-center gap-2 font-semibold text-sm hint-glow">
+                <span class="text-2xl">🗝️</span><span>Nhặt Chìa khóa đồng</span>
+              </button>
+            ` : `
+              <div class="text-3xl opacity-40">✓</div>
+              <p class="text-xs text-amber-100/65 text-center">Bạn đã nhặt Chìa khóa đồng.</p>
+            `}
+          </div>
+        </div>
+      `;
+
+      const pickBtn = el.querySelector('#pick-brass-key');
+      if (pickBtn) {
+        pickBtn.addEventListener('click', () => {
+          addItem('brassKey');
+          renderDrawer1(el);
+        });
+      }
+    }
+
+    // Drawer 2: Mastermind-style - 3 rotating rings with feedback (correct position / wrong position)
+    function renderDrawer2(el) {
+      if (!state.unlocked.d2) {
+        el.innerHTML = `
+          <div class="text-center flex flex-col items-center gap-4">
+            <div class="text-6xl drop-shadow-lg">🔒</div>
+            <p class="text-sm text-amber-100/85 max-w-sm">Ngăn kéo này bị khóa bằng một <strong>Ổ khóa đồng</strong>.</p>
+            <button id="unlock-d2-btn" class="brass-btn px-5 py-2.5 rounded-xl font-semibold text-sm">
+              Thử mở ổ khóa
+            </button>
+          </div>
+        `;
+        el.querySelector('#unlock-d2-btn').addEventListener('click', () => {
+          if (state.selectedItem === 'brassKey') {
+            state.unlocked.d2 = true;
+            state.selectedItem = null;
+            saveState();
+            Sound.playChime();
+            showToast('Đã mở khóa Ngăn 2!');
+            renderInventory();
+            renderCabinet();
+            renderDrawer2(el);
+          } else {
+            Sound.playError();
+            triggerShake(el.querySelector('#unlock-d2-btn'));
+            showToast('Hãy chọn "Chìa khóa đồng" trong túi đồ!');
+          }
+        });
+        return;
+      }
+
+      const [r0, r1, r2] = state.puzzles.d2Rings;
+      const target = [0, 1, 2]; // 🌙 ⭐ ☀️
+      const attempts = state.puzzles.d2Attempts || 0;
+
+      // Calculate feedback
+      let feedback = { exact: 0, partial: 0 };
+      if (attempts > 0) {
+        const guess = state.puzzles.d2LastGuess || [r0, r1, r2];
+        const targetCopy = [...target];
+        const guessCopy = [...guess];
+
+        // Exact matches
+        for (let i = 0; i < 3; i++) {
+          if (guessCopy[i] === targetCopy[i]) {
+            feedback.exact++;
+            guessCopy[i] = -1;
+            targetCopy[i] = -2;
+          }
+        }
+        // Partial matches
+        for (let i = 0; i < 3; i++) {
+          if (guessCopy[i] !== -1) {
+            const idx = targetCopy.indexOf(guessCopy[i]);
+            if (idx !== -1) {
+              feedback.partial++;
+              targetCopy[idx] = -2;
+            }
+          }
+        }
+      }
+
+      el.innerHTML = `
+        <div class="w-full max-w-md flex flex-col items-center gap-5">
+          <div class="text-center">
+            <p class="text-sm text-amber-100/85">Xoay 3 vòng gỗ theo thứ tự biểu tượng ở Ngăn 1:</p>
+            <p class="text-xs text-amber-200/60 mt-1">🌙 Trăng → ⭐ Sao → ☀️ Mặt trời</p>
+          </div>
+
+          <div class="flex items-center justify-center gap-4">
+            ${[r0, r1, r2].map((val, idx) => `
+              <button data-ring="${idx}" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-amber-800 to-stone-900 border-4 border-amber-500/70 shadow-xl flex items-center justify-center text-4xl hover:scale-105 active:scale-95 transition">
+                ${SYMBOLS[val]}
+              </button>
+            `).join('')}
+          </div>
+
+          <button id="check-d2" class="brass-btn px-5 py-2 rounded-xl font-semibold text-sm ${state.puzzles.d2Solved ? 'hidden' : ''}">
+            Thử mở <span class="text-xs">(${attempts}/10)</span>
+          </button>
+
+          ${attempts > 0 && !state.puzzles.d2Solved ? `
+            <div class="flex items-center justify-center gap-3 text-sm">
+              <span class="flex items-center gap-1 text-emerald-300">${'●'.repeat(feedback.exact)} ${feedback.exact} đúng vị trí</span>
+              <span class="flex items-center gap-1 text-amber-300">${'●'.repeat(feedback.partial)} ${feedback.partial} sai vị trí</span>
+            </div>
+          ` : ''}
+
+          ${state.puzzles.d2Solved ? `
+            <div class="w-full vintage-paper rounded-xl p-4 text-center">
+              <div class="text-[11px] uppercase tracking-widest text-amber-900/70 font-semibold">Vách ngăn bí mật đã mở</div>
+              <div class="font-serif-title text-3xl font-bold tracking-[0.25em] text-amber-950 mt-1">${state.puzzles.d3Target.join(' - ')}</div>
+            </div>
+            ${!state.collected.smallGear ? `
+              <button id="pick-gear" class="brass-btn px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 hint-glow">
+                <span class="text-xl gear-spin">⚙️</span><span>Nhặt Bánh răng nhỏ</span>
+              </button>
+            ` : `<p class="text-xs text-amber-200/70">Bạn đã nhặt Bánh răng nhỏ.</p>`}
+            ${!state.collected.memoryFragment1 ? `
+              <button id="pick-frag1" class="brass-btn px-4 py-2 rounded-xl font-semibold text-sm flex items-center gap-2 mt-2" style="background: linear-gradient(180deg, #8b5cf6, #7c3aed);">
+                <span class="text-xl">✧</span><span>Nhặt Mảnh ký ức 1/3</span>
+              </button>
+            ` : ''}
+          ` : `
+            <p class="text-xs text-amber-200/60">Xoay các vòng, sau đó bấm "Thử mở". Gợi ý: 🟢=đúng chỗ, 🟡=có nhưng sai chỗ</p>
+          `}
+        </div>
+      `;
+
+      el.querySelectorAll('[data-ring]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.puzzles.d2Solved) return;
+          Sound.playGearTurn();
+          const idx = Number(btn.dataset.ring);
+          state.puzzles.d2Rings[idx] = (state.puzzles.d2Rings[idx] + 1) % 3;
+          saveState();
+          renderDrawer2(el);
+        });
+      });
+
+      const checkBtn = el.querySelector('#check-d2');
+      if (checkBtn) {
+        checkBtn.addEventListener('click', () => {
+          if (state.puzzles.d2Solved) return;
+          if (state.puzzles.d2Attempts >= 10) {
+            Sound.playError();
+            showToast('Hết lượt thử! Hãy reset game để chơi lại.');
+            return;
+          }
+          state.puzzles.d2Attempts++;
+          state.puzzles.d2LastGuess = [...state.puzzles.d2Rings];
+          const [a, b, c] = state.puzzles.d2Rings;
+          if (a === 0 && b === 1 && c === 2) {
+            state.puzzles.d2Solved = true;
+            Sound.playChime();
+            showToast('Ngăn bí mật bật mở! Mã số hiện ra.');
+          } else {
+            Sound.playBrassClick();
+            showToast(`Lượt ${state.puzzles.d2Attempts}/10 - Xem gợi ý bên dưới.`);
+          }
+          saveState();
+          renderDrawer2(el);
+        });
+      }
+
+      const gearBtn = el.querySelector('#pick-gear');
+      if (gearBtn) {
+        gearBtn.addEventListener('click', () => {
+          addItem('smallGear');
+          renderDrawer2(el);
+        });
+      }
+
+      const fragBtn = el.querySelector('#pick-frag1');
+      if (fragBtn) {
+        fragBtn.addEventListener('click', () => {
+          state.collected.memoryFragment1 = true;
+          state.puzzles.memoryFragments.f1 = true;
+          saveState();
+          Sound.playChime();
+          showToast('Đã nhặt Mảnh ký ức 1/3!');
+          renderDrawer2(el);
+        });
+      }
+    }
+
+    // Drawer 3: 3-digit lock (randomized) -> Pocket watch with Simon Says sequence
+    function renderDrawer3(el) {
+      if (!state.unlocked.d3) {
+        const [d0, d1, d2] = state.puzzles.d3Code;
+        const target = state.puzzles.d3Target;
+        el.innerHTML = `
+          <div class="flex flex-col items-center gap-5">
+            <p class="text-sm text-amber-100/85">Nhập mật mã 3 chữ số (tìm ở Ngăn 2):</p>
+            <div class="flex items-center gap-3">
+              ${[d0, d1, d2].map((num, idx) => `
+                <div class="flex flex-col items-center gap-1.5">
+                  <button data-up="${idx}" class="w-14 h-9 rounded-lg bg-stone-800 border border-amber-500/40 text-amber-200 hover:bg-stone-700 font-bold">▲</button>
+                  <div class="w-14 h-16 rounded-lg brass-plaque flex items-center justify-center font-serif-title text-3xl font-bold">${num}</div>
+                  <button data-down="${idx}" class="w-14 h-9 rounded-lg bg-stone-800 border border-amber-500/40 text-amber-200 hover:bg-stone-700 font-bold">▼</button>
+                </div>
+              `).join('')}
+            </div>
+            <button id="check-d3-code" class="brass-btn px-6 py-2.5 rounded-xl font-semibold text-sm">Mở khóa</button>
+          </div>
+        `;
+        el.querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => {
+          Sound.playBrassClick();
+          const i = Number(b.dataset.up);
+          state.puzzles.d3Code[i] = (state.puzzles.d3Code[i] + 1) % 10;
+          saveState();
+          renderDrawer3(el);
+        }));
+        el.querySelectorAll('[data-down]').forEach(b => b.addEventListener('click', () => {
+          Sound.playBrassClick();
+          const i = Number(b.dataset.down);
+          state.puzzles.d3Code[i] = (state.puzzles.d3Code[i] + 9) % 10;
+          saveState();
+          renderDrawer3(el);
+        }));
+        el.querySelector('#check-d3-code').addEventListener('click', () => {
+          if (state.puzzles.d3Code.join('') === target.join('')) {
+            state.unlocked.d3 = true;
+            saveState();
+            Sound.playChime();
+            showToast('Mật mã chính xác!');
+            renderCabinet();
+            renderDrawer3(el);
+          } else {
+            Sound.playError();
+            triggerShake(el.querySelector('#check-d3-code'));
+            showToast(`Mật mã chưa đúng. Gợi ý: ${target.join(' ')}`);
+          }
+        });
+        return;
+      }
+
+      const h = state.puzzles.watchHour;
+      const m = state.puzzles.watchMinute;
+      const hDeg = ((h % 12) + m / 60) * 30;
+      const mDeg = m * 6;
+
+      // Simon Says logic
+      const simon = state.puzzles.simonSequence;
+      const step = state.puzzles.simonStep;
+      const playing = state.puzzles.simonPlaying;
+      const input = state.puzzles.simonInput || [];
+
+      el.innerHTML = `
+        <div class="w-full max-w-lg grid grid-cols-1 sm:grid-cols-2 gap-5 items-center">
+          <div class="flex flex-col items-center gap-3">
+            <div class="relative w-44 h-44 rounded-full bg-gradient-to-br from-amber-100 to-amber-200 border-8 border-amber-700 shadow-2xl flex items-center justify-center">
+              <!-- Watch ticks -->
+              <span class="absolute top-2 text-xs font-bold text-amber-950">12</span>
+              <span class="absolute right-2.5 text-xs font-bold text-amber-950">3</span>
+              <span class="absolute bottom-2 text-xs font-bold text-amber-950">6</span>
+              <span class="absolute left-2.5 text-xs font-bold text-amber-950">9</span>
+              <!-- Hour hand -->
+              <div class="absolute bottom-1/2 left-1/2 w-1.5 h-11 bg-amber-950 rounded-full origin-bottom" style="transform: translateX(-50%) rotate(${hDeg}deg);"></div>
+              <!-- Minute hand -->
+              <div class="absolute bottom-1/2 left-1/2 w-1 h-14 bg-red-900 rounded-full origin-bottom" style="transform: translateX(-50%) rotate(${mDeg}deg);"></div>
+              <div class="w-3 h-3 rounded-full bg-amber-700 z-10"></div>
+            </div>
+            <div class="text-xs font-mono bg-black/40 px-3 py-1 rounded-full text-amber-200">
+              ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}
+            </div>
+
+            ${!state.puzzles.watchGearPlaced ? `
+              <button id="place-gear-btn" class="brass-btn px-3.5 py-2 rounded-lg text-xs font-semibold">
+                Lắp bánh răng vào đồng hồ
+              </button>
+            ` : !state.puzzles.watchSolved ? `
+              <div class="flex flex-col gap-2 items-center">
+                <div class="flex gap-2">
+                  <button id="btn-hour" class="px-3 py-1.5 rounded-lg bg-stone-800 border border-amber-500/40 text-xs text-amber-100 hover:bg-stone-700">+1 giờ</button>
+                  <button id="btn-min" class="px-3 py-1.5 rounded-lg bg-stone-800 border border-amber-500/40 text-xs text-amber-100 hover:bg-stone-700">+15 phút</button>
+                </div>
+                <p class="text-xs text-amber-200/60 text-center">Chỉnh về 03:45 theo bưu thiếp</p>
+              </div>
+            ` : `<span class="text-xs text-emerald-300 font-semibold">✓ Nắp sau đồng hồ đã mở</span>`}
+          </div>
+
+          <div class="flex flex-col gap-3 items-center sm:items-start">
+            ${!state.collected.magnifier ? `
+              <button id="pick-magnifier" class="brass-btn w-full px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2">
+                <span>🔍</span><span>Nhặt Kính lúp</span>
+              </button>
+            ` : `<div class="text-xs text-amber-200/70">✓ Đã nhặt Kính lúp</div>`}
+
+            ${state.puzzles.watchSolved ? `
+              <!-- Simon Says Puzzle -->
+              <div class="vintage-paper rounded-xl p-4 w-full max-w-xs">
+                <div class="text-xs uppercase tracking-widest text-amber-900/70 font-semibold mb-2 text-center">
+                  ${playing ? 'Đang phát...' : step < simon.length ? `Nhớ thứ tự (${step + 1}/${simon.length})` : 'Lặp lại thứ tự!'}
+                </div>
+                <div class="flex justify-center gap-2 mb-3">
+                  ${simon.map((s, i) => `
+                    <div class="w-10 h-10 rounded-full border-2 flex items-center justify-center text-xl ${i < step ? 'bg-amber-100/30' : 'bg-black/20'} ${i < input.length && input[i] === s ? 'border-emerald-400' : 'border-amber-500/30'}">
+                      ${s}
+                    </div>
+                  `).join('')}
+                </div>
+                ${playing ? `
+                  <p class="text-xs text-amber-900/70 text-center">Hãy quan sát...</p>
+                ` : step < simon.length ? `
+                  <button id="simon-play" class="brass-btn w-full py-2 rounded-lg text-sm font-semibold">
+                    Phát thứ tự
+                  </button>
+                ` : `
+                  <p class="text-xs text-amber-900/70 text-center mb-2">Chạm các biểu tượng theo đúng thứ tự:</p>
+                  <div class="flex justify-center gap-2">
+                    ${SYMBOLS.map(s => `
+                      <button data-simon="${s}" class="w-12 h-12 rounded-full bg-gradient-to-b from-amber-800 to-stone-900 border-2 border-amber-500/50 text-xl hover:scale-110 active:scale-95 transition">
+                        ${s}
+                      </button>
+                    `).join('')}
+                  </div>
+                  ${input.length > 0 ? `
+                    <div class="text-center mt-2 text-xs">
+                      Đã nhập: ${input.map(s => SYMBOLS.indexOf(s)).join(' → ')}
+                    </div>
+                  ` : ''}
+                `}
+              </div>
+
+              ${!state.collected.arrowNote ? `
+                <button id="pick-arrow-note" class="brass-btn w-full px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2">
+                  <span>📜</span><span>Nhặt Mảnh giấy mật mã</span>
+                </button>
+              ` : `<div class="text-xs text-amber-200/70">✓ Đã nhặt Mảnh giấy mật mã</div>`}
+
+              ${!state.collected.clockKnob ? `
+                <button id="pick-knob" class="brass-btn w-full px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hint-glow">
+                  <span>◉</span><span>Nhặt Núm đồng hồ</span>
+                </button>
+              ` : `<div class="text-xs text-amber-200/70">✓ Đã nhặt Núm đồng hồ</div>`}
+
+              ${!state.collected.memoryFragment2 && state.puzzles.simonStep >= state.puzzles.simonSequence.length ? `
+                <button id="pick-frag2" class="brass-btn w-full px-4 py-2 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 mt-2" style="background: linear-gradient(180deg, #8b5cf6, #7c3aed);">
+                  <span class="text-xl">✧</span><span>Nhặt Mảnh ký ức 2/3</span>
+                </button>
+              ` : ''}
+            ` : `
+              <p class="text-xs text-amber-100/70 leading-relaxed text-center sm:text-left">
+                Đồng hồ bỏ túi đang kẹt vì thiếu bánh răng. Sau khi lắp bánh răng, hãy chỉnh kim về đúng giờ trên bưu thiếp ở Ngăn 1.
+              </p>
+            `}
+          </div>
+        </div>
+      `;
+
+      const pickMag = el.querySelector('#pick-magnifier');
+      if (pickMag) pickMag.addEventListener('click', () => { addItem('magnifier'); renderDrawer3(el); });
+
+      const placeGear = el.querySelector('#place-gear-btn');
+      if (placeGear) {
+        placeGear.addEventListener('click', () => {
+          if (state.selectedItem === 'smallGear') {
+            state.puzzles.watchGearPlaced = true;
+            state.selectedItem = null;
+            saveState();
+            Sound.playGearTurn();
+            showToast('Đã lắp Bánh răng nhỏ!');
+            renderInventory();
+            renderDrawer3(el);
+          } else {
+            Sound.playError();
+            showToast('Hãy chọn "Bánh răng nhỏ" trong túi đồ!');
+          }
+        });
+      }
+
+      const checkWatch = () => {
+        if (state.puzzles.watchHour === 3 && state.puzzles.watchMinute === 45) {
+          state.puzzles.watchSolved = true;
+          state.puzzles.simonStep = 0;
+          state.puzzles.simonInput = [];
+          Sound.playChime();
+          showToast('Tách! Nắp sau đồng hồ đã bật mở.');
+        }
+        saveState();
+        renderDrawer3(el);
+      };
+
+      const btnH = el.querySelector('#btn-hour');
+      if (btnH) btnH.addEventListener('click', () => {
+        Sound.playBrassClick();
+        state.puzzles.watchHour = (state.puzzles.watchHour % 12) + 1;
+        checkWatch();
+      });
+
+      const btnM = el.querySelector('#btn-min');
+      if (btnM) btnM.addEventListener('click', () => {
+        Sound.playBrassClick();
+        state.puzzles.watchMinute = (state.puzzles.watchMinute + 15) % 60;
+        checkWatch();
+      });
+
+      // Simon Says handlers
+      const simonPlay = el.querySelector('#simon-play');
+      if (simonPlay) {
+        simonPlay.addEventListener('click', async () => {
+          state.puzzles.simonPlaying = true;
+          saveState();
+          renderDrawer3(el);
+
+          const seq = state.puzzles.simonSequence;
+          for (let i = 0; i <= state.puzzles.simonStep; i++) {
+            await playSimonSymbol(seq[i]);
+            await sleep(400);
+          }
+
+          state.puzzles.simonPlaying = false;
+          state.puzzles.simonStep++;
+          state.puzzles.simonInput = [];
+          saveState();
+          renderDrawer3(el);
+        });
+      }
+
+      el.querySelectorAll('[data-simon]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.puzzles.simonPlaying) return;
+          if (state.puzzles.simonStep < state.puzzles.simonSequence.length) return;
+
+          const sym = btn.dataset.simon;
+          Sound.playBrassClick();
+          state.puzzles.simonInput.push(sym);
+          saveState();
+          renderDrawer3(el);
+
+          // Check if complete
+          if (state.puzzles.simonInput.length === state.puzzles.simonSequence.length) {
+            const correct = state.puzzles.simonInput.every((v, i) => v === state.puzzles.simonSequence[i]);
+            if (correct) {
+              setTimeout(() => {
+                Sound.playChime();
+                showToast('Thứ tự chính xác! Mảnh ký ức xuất hiện.');
+                // Don't auto-advance, let user see the fragment button
+              }, 300);
+            } else {
+              setTimeout(() => {
+                Sound.playError();
+                showToast('Sai thứ tự! Hãy nghe lại từ đầu.');
+                state.puzzles.simonStep = 0;
+                state.puzzles.simonInput = [];
+              }, 300);
+            }
+            saveState();
+            setTimeout(() => renderDrawer3(el), 500);
+          }
+        });
+      });
+
+      const pickNote = el.querySelector('#pick-arrow-note');
+      if (pickNote) pickNote.addEventListener('click', () => { addItem('arrowNote'); renderDrawer3(el); });
+
+      const pickKnob = el.querySelector('#pick-knob');
+      if (pickKnob) pickKnob.addEventListener('click', () => { addItem('clockKnob'); renderDrawer3(el); });
+
+      const fragBtn = el.querySelector('#pick-frag2');
+      if (fragBtn) {
+        fragBtn.addEventListener('click', () => {
+          state.collected.memoryFragment2 = true;
+          state.puzzles.memoryFragments.f2 = true;
+          saveState();
+          Sound.playChime();
+          showToast('Đã nhặt Mảnh ký ức 2/3!');
+          renderDrawer3(el);
+        });
+      }
+    }
+
+    function playSimonSymbol(sym) {
+      const c = Sound.ensureCtx?.();
+      if (!c) return;
+      const freq = sym === '🌙' ? 330 : sym === '⭐' ? 440 : 554;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.15, c.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.4);
+      osc.connect(gain).connect(c.destination);
+      osc.start();
+      osc.stop(c.currentTime + 0.45);
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // Drawer 4: Cipher decoding - symbols map to colors via lookup table
+    function renderDrawer4(el) {
+      const cipherMap = state.puzzles.cipherMap;
+      const colorOrder = state.puzzles.colorOrder;
+
+      // Generate the "encrypted" message - symbols that need decoding
+      const encodedMessage = colorOrder.map(c => cipherMap[c]).join('  ');
+
+      el.innerHTML = `
+        <div class="w-full max-w-md flex flex-col items-center gap-5 text-center">
+          <div class="w-full rounded-xl p-6 border-2 border-dashed border-amber-500/25 bg-black/25 relative">
+            ${state.puzzles.cipherRevealed ? `
+              <div class="text-xs uppercase tracking-widest text-amber-300 mb-3">Bảng tra mã hóa (dùng Kính lúp đọc được)</div>
+              <div class="grid grid-cols-4 gap-2 mb-4">
+                ${Object.entries(cipherMap).map(([color, sym]) => `
+                  <div class="flex flex-col items-center gap-1 p-2 rounded bg-black/30 border border-amber-500/20">
+                    <div class="w-8 h-8 rounded-full border border-white/30 shadow" style="background:${COLOR_MAP[color]}"></div>
+                    <span class="text-xl">${sym}</span>
+                    <span class="text-[10px] text-amber-100">${color}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="text-xs uppercase tracking-widest text-amber-300 mb-2">Thông điệp giải mã:</div>
+              <div class="font-serif-title text-xl font-bold tracking-wider text-amber-950 flex justify-center gap-3 flex-wrap">
+                ${colorOrder.map(c => `
+                  <span class="flex flex-col items-center gap-1">
+                    <span class="text-2xl">${cipherMap[c]}</span>
+                    <span class="text-[10px] font-semibold" style="color:${COLOR_MAP[c]}">${c}</span>
+                  </span>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="text-amber-100/25 font-serif-title text-lg tracking-widest select-none mb-2">
+                ${encodedMessage}
+              </div>
+              <p class="text-xs text-amber-100/65 mt-2">
+                Mặt gỗ có những ký hiệu lạ... cần Kính lúp và bảng tra để giải mã.
+              </p>
+            `}
+          </div>
+
+          ${!state.puzzles.cipherRevealed ? `
+            <button id="use-mag-btn" class="brass-btn px-5 py-2.5 rounded-xl font-semibold text-sm">
+              Soi bằng Kính lúp
+            </button>
+          ` : `
+            <p class="text-xs text-emerald-300">Thứ tự màu cho Ngăn 5: ${colorOrder.join(' → ')}</p>
+            ${!state.collected.memoryFragment3 ? `
+              <button id="pick-frag3" class="brass-btn px-4 py-2 rounded-xl font-semibold text-sm flex items-center gap-2 mt-2" style="background: linear-gradient(180deg, #8b5cf6, #7c3aed);">
+                <span class="text-xl">✧</span><span>Nhặt Mảnh ký ức 3/3</span>
+              </button>
+            ` : ''}
+          `}
+        </div>
+      `;
+
+      const magBtn = el.querySelector('#use-mag-btn');
+      if (magBtn) {
+        magBtn.addEventListener('click', () => {
+          if (state.selectedItem === 'magnifier') {
+            state.puzzles.cipherRevealed = true;
+            state.selectedItem = null;
+            saveState();
+            Sound.playChime();
+            showToast('Phát hiện bảng tra mã hóa!');
+            renderInventory();
+            renderDrawer4(el);
+          } else {
+            Sound.playError();
+            triggerShake(magBtn);
+            showToast('Hãy chọn "Kính lúp" trong túi đồ!');
+          }
+        });
+      }
+
+      const fragBtn = el.querySelector('#pick-frag3');
+      if (fragBtn) {
+        fragBtn.addEventListener('click', () => {
+          state.collected.memoryFragment3 = true;
+          state.puzzles.memoryFragments.f3 = true;
+          saveState();
+          Sound.playChime();
+          showToast('Đã nhặt Mảnh ký ức 3/3!');
+          renderDrawer4(el);
+        });
+      }
+    }
+
+    // Drawer 5: 4-color lock (randomized) -> Sliding puzzle -> Music box -> Golden Key
+    function renderDrawer5(el) {
+      if (!state.unlocked.d5) {
+        const input = state.puzzles.d5Input;
+        const colorOrder = state.puzzles.colorOrder;
+        el.innerHTML = `
+          <div class="flex flex-col items-center gap-5">
+            <p class="text-sm text-amber-100/85">Nhấn 4 viên đá theo đúng thứ tự màu (xem Ngăn 4):</p>
+            <div class="flex items-center gap-3 flex-wrap justify-center">
+              ${colorOrder.map(c => `
+                <button data-color="${c}" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-4 border-amber-200/70 shadow-xl hover:scale-110 active:scale-95 transition" style="background:${COLOR_MAP[c]}" title="${c}"></button>
+              `).join('')}
+            </div>
+            <div class="flex items-center gap-2 min-h-[28px]">
+              ${input.map(c => `<span class="w-5 h-5 rounded-full border border-white/60" style="background:${COLOR_MAP[c]}"></span>`).join('')}
+            </div>
+            <button id="reset-d5-colors" class="text-xs text-amber-200/70 underline hover:text-amber-100">Xóa chọn</button>
+          </div>
+        `;
+
+        el.querySelectorAll('[data-color]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            Sound.playBrassClick();
+            const c = btn.dataset.color;
+            state.puzzles.d5Input.push(c);
+            if (state.puzzles.d5Input.length === 4) {
+              const ok = state.puzzles.d5Input.every((val, i) => val === colorOrder[i]);
+              if (ok) {
+                state.unlocked.d5 = true;
+                Sound.playChime();
+                showToast('Khóa 4 màu đã mở!');
+                renderCabinet();
+              } else {
+                state.puzzles.d5Input = [];
+                Sound.playError();
+                showToast('Thứ tự màu chưa đúng, thử lại nhé!');
+              }
+            }
+            saveState();
+            renderDrawer5(el);
+          });
+        });
+
+        el.querySelector('#reset-d5-colors').addEventListener('click', () => {
+          state.puzzles.d5Input = [];
+          saveState();
+          renderDrawer5(el);
+        });
+        return;
+      }
+
+      if (!state.puzzles.slidingSolved) {
+        const board = state.puzzles.slidingPuzzle;
+        el.innerHTML = `
+          <div class="flex flex-col items-center gap-4 text-center max-w-sm">
+            <div class="w-32 h-32 rounded-2xl bg-gradient-to-br from-amber-800 to-stone-900 border-4 border-amber-500/60 shadow-2xl flex items-center justify-center text-5xl">
+              🧩
+            </div>
+            <p class="text-sm text-amber-100/85">Hộp nhạc bị khóa bằng câu đố trượt. Sắp xếp số 1-8 theo thứ tự.</p>
+
+            <div class="grid grid-cols-3 gap-1 bg-black/50 rounded-lg p-2 border border-amber-500/30">
+              ${board.map((num, i) => `
+                <button data-slide="${i}" class="w-16 h-16 rounded-lg font-bold text-lg transition-all ${num === 0 ? 'bg-transparent border-0 cursor-default' : 'bg-gradient-to-br from-amber-700 to-amber-900 border-2 border-amber-400/50 hover:scale-105 active:scale-95 text-amber-50 shadow-lg'}">
+                  ${num === 0 ? '' : num}
+                </button>
+              `).join('')}
+            </div>
+
+            <p class="text-xs text-amber-200/60">Chạm ô cạnh ô trống để di chuyển. Mục tiêu: 1 2 3 / 4 5 6 / 7 8 _</p>
+          </div>
+        `;
+
+        el.querySelectorAll('[data-slide]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (state.puzzles.slidingSolved) return;
+            const idx = Number(btn.dataset.slide);
+            const board = state.puzzles.slidingPuzzle;
+            const emptyIdx = board.indexOf(0);
+            // Check if adjacent (up/down/left/right)
+            const row = Math.floor(idx / 3), col = idx % 3;
+            const emptyRow = Math.floor(emptyIdx / 3), emptyCol = emptyIdx % 3;
+            const adjacent = (Math.abs(row - emptyRow) === 1 && col === emptyCol) ||
+                            (Math.abs(col - emptyCol) === 1 && row === emptyRow);
+            if (adjacent) {
+              Sound.playGearTurn();
+              [board[idx], board[emptyIdx]] = [board[emptyIdx], board[idx]];
+              // Check solved
+              const solved = board.every((v, i) => v === (i === 8 ? 0 : i + 1));
+              if (solved) {
+                state.puzzles.slidingSolved = true;
+                Sound.playChime();
+                showToast('Câu đố trượt giải xong! Hộp nhạc mở ra.');
+              }
+              saveState();
+              renderDrawer5(el);
+            }
+          });
+        });
+        return;
+      }
+
+      el.innerHTML = `
+        <div class="flex flex-col items-center gap-4 text-center max-w-sm">
+          <div class="w-32 h-32 rounded-2xl bg-gradient-to-br from-amber-800 to-stone-900 border-4 border-amber-500/60 shadow-2xl flex items-center justify-center text-5xl">
+            🎵
+          </div>
+          <p class="text-sm text-amber-100/85">Một chiếc hộp nhạc cổ đang thiếu núm vặn dây cót.</p>
+
+          ${!state.puzzles.musicKnobPlaced ? `
+            <button id="attach-knob-btn" class="brass-btn px-4 py-2.5 rounded-xl font-semibold text-sm">
+              Lắp Núm đồng hồ
+            </button>
+          ` : !state.puzzles.musicPlayed ? `
+            <button id="wind-music-btn" class="brass-btn px-5 py-2.5 rounded-xl font-semibold text-sm hint-glow">
+              Vặn dây cót hộp nhạc
+            </button>
+          ` : !state.collected.goldenKey ? `
+            <button id="pick-golden-key" class="brass-btn px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 hint-glow">
+              <span class="text-xl">🔑</span><span>Nhặt Chìa khóa Vàng</span>
+            </button>
+          ` : `
+            <p class="text-xs text-emerald-300">Giai điệu đã ngân lên. Bạn đã lấy Chìa khóa Vàng.</p>
+          `}
+        </div>
+      `;
+
+      const attachBtn = el.querySelector('#attach-knob-btn');
+      if (attachBtn) {
+        attachBtn.addEventListener('click', () => {
+          if (state.selectedItem === 'clockKnob') {
+            state.puzzles.musicKnobPlaced = true;
+            state.selectedItem = null;
+            saveState();
+            Sound.playBrassClick();
+            showToast('Đã lắp Núm đồng hồ!');
+            renderInventory();
+            renderDrawer5(el);
+          } else {
+            Sound.playError();
+            showToast('Hãy chọn "Núm đồng hồ" trong túi đồ!');
+          }
+        });
+      }
+
+      const windBtn = el.querySelector('#wind-music-btn');
+      if (windBtn) {
+        windBtn.addEventListener('click', () => {
+          state.puzzles.musicPlayed = true;
+          saveState();
+          Sound.playMusicBoxMelody();
+          showToast('Hộp nhạc ngân lên và đẩy ra một chiếc chìa khóa vàng!');
+          renderDrawer5(el);
+        });
+      }
+
+      const goldenBtn = el.querySelector('#pick-golden-key');
+      if (goldenBtn) {
+        goldenBtn.addEventListener('click', () => {
+          addItem('goldenKey');
+          renderDrawer5(el);
+        });
+      }
+    }
+
+    // Drawer 6: Final Memory Locket
+    function renderDrawer6(el) {
+      if (!state.unlocked.d6) {
+        el.innerHTML = `
+          <div class="text-center flex flex-col items-center gap-4">
+            <div class="text-6xl drop-shadow-lg">✨🔒✨</div>
+            <p class="text-sm text-amber-100/85 max-w-sm">Ngăn ký ức cuối cùng được niêm phong bằng <strong>Khóa Vàng</strong>.</p>
+            <button id="unlock-d6-btn" class="brass-btn px-5 py-2.5 rounded-xl font-semibold text-sm">
+              Mở Ngăn Ký Ức
+            </button>
+          </div>
+        `;
+        el.querySelector('#unlock-d6-btn').addEventListener('click', () => {
+          if (state.selectedItem === 'goldenKey') {
+            state.unlocked.d6 = true;
+            state.selectedItem = null;
+            state.completedAt = Date.now();
+            saveState();
+            Sound.playMusicBoxMelody();
+            renderInventory();
+            renderCabinet();
+            renderDrawer6(el);
+          } else {
+            Sound.playError();
+            triggerShake(el.querySelector('#unlock-d6-btn'));
+            showToast('Hãy chọn "Chìa khóa Vàng" trong túi đồ!');
+          }
+        });
+        return;
+      }
+
+      const elapsed = (state.completedAt || Date.now()) - state.startedAt;
+      const allFragments = state.puzzles.memoryFragments.f1 && state.puzzles.memoryFragments.f2 && state.puzzles.memoryFragments.f3;
+
+      el.innerHTML = `
+        <div class="text-center flex flex-col items-center gap-4 max-w-md py-2">
+          <div class="w-28 h-28 rounded-full bg-gradient-to-br from-amber-200 via-amber-400 to-amber-700 p-1.5 shadow-[0_0_45px_rgba(251,191,36,0.5)]">
+            <div class="w-full h-full rounded-full bg-amber-950/90 flex items-center justify-center text-5xl">
+              💛
+            </div>
+          </div>
+          <h3 class="font-serif-title text-3xl sm:text-4xl font-bold text-amber-200">
+            Bạn đã mở trọn Tủ Ký Ức
+          </h3>
+          <p class="text-sm text-amber-100/85 leading-relaxed">
+            Mỗi ngăn kéo là một mảnh ghép nhỏ của thời gian. Cảm ơn bạn đã kiên nhẫn lắng nghe và mở ra tất cả kỷ niệm.
+          </p>
+          <div class="px-4 py-2 rounded-full bg-black/40 border border-amber-400/40 text-xs text-amber-200">
+            Thời gian hoàn thành: <strong>${formatDuration(elapsed)}</strong>
+          </div>
+          ${allFragments ? `
+            <div class="vintage-paper rounded-xl p-4 mt-2 max-w-xs">
+              <div class="text-[11px] uppercase tracking-widest text-amber-900/70 font-semibold text-center mb-2">Bí mật được tiết lộ</div>
+              <p class="text-xs text-amber-950 leading-relaxed text-center">
+                "Ba mảnh ký ức cộng lại thành một: <span class="font-bold text-amber-700">Ngăn 7</span> chứa điều bạn tìm kiếm cả đời — không phải vàng, không phải bạc, mà là <span class="font-bold">kỷ niệm được gìn giữ</span>."
+              </p>
+            </div>
+            <button id="open-d7-btn" class="brass-btn px-6 py-2.5 rounded-xl font-semibold text-sm mt-2" style="background: linear-gradient(180deg, #8b5cf6, #7c3aed);">
+              Mở Ngăn 7 (Bí mật)
+            </button>
+          ` : ''}
+          <button id="replay-final-btn" class="brass-btn px-6 py-2.5 rounded-xl font-semibold text-sm mt-1">
+            Chơi lại từ đầu
+          </button>
+        </div>
+      `;
+
+      const d7Btn = el.querySelector('#open-d7-btn');
+      if (d7Btn) {
+        d7Btn.addEventListener('click', () => {
+          state.unlocked.d7 = true;
+          saveState();
+          renderCabinet();
+          openDrawer(7);
+        });
+      }
+
+      el.querySelector('#replay-final-btn').addEventListener('click', () => {
+        resetGame();
+      });
+    }
+
+    // Drawer 7: Secret hidden drawer
+    function renderDrawer7(el) {
+      const elapsed = (state.completedAt || Date.now()) - state.startedAt;
+      el.innerHTML = `
+        <div class="text-center flex flex-col items-center gap-4 max-w-md py-2">
+          <div class="w-28 h-28 rounded-full bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700 p-1.5 shadow-[0_0_45px_rgba(168,85,247,0.5)] animate-pulse">
+            <div class="w-full h-full rounded-full bg-gray-900/90 flex items-center justify-center text-5xl">
+              ✧
+            </div>
+          </div>
+          <h3 class="font-serif-title text-3xl sm:text-4xl font-bold text-violet-200">
+            Ngăn Bí Mật
+          </h3>
+          <div class="vintage-paper rounded-xl p-5 max-w-xs">
+            <div class="text-[11px] uppercase tracking-widest text-amber-900/70 font-semibold text-center mb-3">Ký ức hoàn chỉnh</div>
+            <p class="text-xs text-amber-950 leading-relaxed text-center mb-3">
+              "Ngày hôm đó, 03:45 chiều, dưới ánh trăng - sao - mặt trời...
+              <br><br>
+              Bạn đã quay về. Bạn đã nhớ. Và đó là điều quan trọng nhất."
+            </p>
+            <div class="pt-3 border-t border-amber-900/20">
+              <p class="text-[11px] text-amber-700/80 font-mono">
+                Seed: ${state.seed}<br/>
+                Thời gian: ${formatDuration(elapsed)}
+              </p>
+            </div>
+          </div>
+          <button id="replay-final-btn" class="brass-btn px-6 py-2.5 rounded-xl font-semibold text-sm mt-1">
+            Chơi lại từ đầu
+          </button>
+        </div>
+      `;
+      el.querySelector('#replay-final-btn').addEventListener('click', () => {
+        resetGame();
+      });
+    }
+
+    /* =========================
+       3-Tier Hint System
+       ========================= */
+    function getHintsForCurrentState() {
+      if (!state.collected.brassKey) {
+        return [
+          'Hãy bắt đầu bằng cách mở Ngăn 1 (Bưu thiếp cũ).',
+          'Trong Ngăn 1 có một chiếc chìa khóa nhỏ và manh mối thời gian.',
+          'Nhặt "Chìa khóa đồng" và đọc dòng chữ 03:45 cùng thứ tự Trăng → Sao → Mặt trời.'
+        ];
+      }
+      if (!state.unlocked.d2) {
+        return [
+          'Bạn đã có chìa khóa để mở một ngăn kéo mới.',
+          'Hãy chọn "Chìa khóa đồng" trong túi đồ rồi bấm mở Ngăn 2.',
+          'Vào Ngăn 2, chọn Chìa khóa đồng ở thanh dưới cùng và nhấn "Thử mở ổ khóa".'
+        ];
+      }
+      if (!state.puzzles.d2Solved) {
+        return [
+          'Câu đố Ngăn 2 kiểu Mastermind: xoay 3 vòng, bấm "Thử mở" để xem gợi ý.',
+          '🟢 = đúng biểu tượng đúng vị trí, 🟡 = đúng biểu tượng sai vị trí.',
+          'Mục tiêu: 🌙 Trăng → ⭐ Sao → ☀️ Mặt trời (từ Ngăn 1).'
+        ];
+      }
+      if (!state.collected.smallGear) {
+        return [
+          'Một ngăn bí mật đã mở ra trong Ngăn 2.',
+          'Đừng quên nhặt món đồ cơ khí bên trong.',
+          'Hãy nhặt "Bánh răng nhỏ" ở Ngăn 2.'
+        ];
+      }
+      if (!state.unlocked.d3) {
+        return [
+          'Bạn đã có mật mã 3 chữ số từ Ngăn 2 (mã ngẫu nhiên mỗi ván).',
+          'Hãy mang mật mã đó tới Ngăn 3 (Khóa số).',
+          `Nhập mã: ${state.puzzles.d3Target.join(' - ')} để mở Ngăn 3.`
+        ];
+      }
+      if (!state.collected.magnifier || !state.puzzles.watchGearPlaced) {
+        return [
+          'Trong Ngăn 3 có một món đồ giúp bạn nhìn thấy vết khắc mờ.',
+          'Hãy nhặt Kính lúp và lắp Bánh răng nhỏ vào đồng hồ bỏ túi.',
+          'Chọn Bánh răng nhỏ trong túi đồ → bấm "Lắp bánh răng vào đồng hồ".'
+        ];
+      }
+      if (!state.puzzles.watchSolved) {
+        return [
+          'Thời gian cần chỉnh được ghi trên bưu thiếp ở Ngăn 1.',
+          'Chỉnh kim giờ và kim phút đến đúng giờ đó.',
+          'Chỉnh đồng hồ về 03:45.'
+        ];
+      }
+      if (state.puzzles.watchSolved && state.puzzles.simonStep < state.puzzles.simonSequence.length) {
+        return [
+          'Đồng hồ đã mở! Bây giờ hãy chơi Simon Says trên mặt đồng hồ.',
+          'Bấm "Phát thứ tự" để nghe, sau đó lặp lại đúng thứ tự biểu tượng.',
+          `Thứ tự hiện tại: ${state.puzzles.simonSequence.map(s => SYMBOLS.indexOf(s) + 1).join(' → ')}`
+        ];
+      }
+      if (!state.collected.arrowNote || !state.collected.clockKnob) {
+        return [
+          'Simon Says hoàn thành! Nắp sau đồng hồ đã mở ra hoàn toàn.',
+          'Hãy nhặt vật phẩm còn lại trong Ngăn 3.',
+          'Nhặt "Mảnh giấy mật mã" và "Núm đồng hồ".'
+        ];
+      }
+      if (!state.puzzles.cipherRevealed) {
+        return [
+          'Ngăn 4 có ký hiệu lạ cần giải mã.',
+          'Dùng Kính lúp từ Ngăn 3 để soi bảng tra.',
+          'Vào Ngăn 4, chọn "Kính lúp" → bấm "Soi bằng Kính lúp".'
+        ];
+      }
+      if (!state.unlocked.d5) {
+        return [
+          'Thứ tự 4 màu từ Ngăn 4 dùng cho Ngăn 5 (mỗi ván khác nhau).',
+          'Nhấn các viên đá màu theo đúng thứ tự từ trái sang phải.',
+          `Đáp án Ngăn 5: ${state.puzzles.colorOrder.join(' → ')}`
+        ];
+      }
+      if (!state.puzzles.slidingSolved) {
+        return [
+          'Khóa 4 màu đã mở! Hộp nhạc bị khóa bằng câu đố trượt 3x3.',
+          'Chạm ô cạnh ô trống để di chuyển, sắp xếp 1-8 theo thứ tự.',
+          'Mục tiêu: 1 2 3 / 4 5 6 / 7 8 _'
+        ];
+      }
+      if (!state.collected.goldenKey) {
+        return [
+          'Câu đố trượt giải xong! Hộp nhạc mở ra.',
+          'Lắp Núm đồng hồ (từ Ngăn 3) rồi vặn dây cót.',
+          'Chọn Núm đồng hồ → lắp vào hộp nhạc → Vặn dây cót → Nhặt Chìa khóa Vàng.'
+        ];
+      }
+      if (!state.unlocked.d6) {
+        return [
+          'Bạn đã sẵn sàng mở ngăn cuối cùng!',
+          'Dùng chiếc chìa khóa quý giá nhất cho Ngăn 6.',
+          'Chọn "Chìa khóa Vàng" → vào Ngăn 6 → Mở Ngăn Ký Ức.'
+        ];
+      }
+      if (state.unlocked.d6 && !state.unlocked.d7) {
+        const frags = state.puzzles.memoryFragments;
+        const count = (frags.f1?1:0) + (frags.f2?1:0) + (frags.f3?1:0);
+        return [
+          'Bạn đã mở Ngăn 6! Nhưng có bí mật hơn...',
+          `Bạn có ${count}/3 mảnh ký ức. Tìm đủ 3 để mở Ngăn 7.`,
+          'Mảnh 1: Ngăn 2 (sau Mastermind), Mảnh 2: Ngăn 3 (sau Simon), Mảnh 3: Ngăn 4 (sau giải mã)'
+        ];
+      }
+      return [
+        'Bạn đã hoàn thành toàn bộ Tủ Ký Ức, kể cả Ngăn 7 bí mật!',
+        'Bạn có thể bấm "Chơi lại" bất cứ lúc nào để trải nghiệm lại (mã sẽ đổi).',
+        'Cảm ơn bạn đã chơi Tủ Ký Ức 💛'
+      ];
+    }
+
+    function showNextHint() {
+      Sound.playBrassClick();
+      const hints = getHintsForCurrentState();
+      const key = hints[0];
+      if (state.lastHintKey !== key) {
+        state.lastHintKey = key;
+        state.hintLevel = 1;
+      } else {
+        state.hintLevel = Math.min(3, state.hintLevel + 1);
+      }
+      document.getElementById('hint-tier').textContent = `Gợi ý tầng ${state.hintLevel} / 3`;
+      document.getElementById('hint-text').textContent = hints[state.hintLevel - 1];
+      document.getElementById('hint-box').classList.remove('hidden');
+    }
+
+    /* =========================
+       Reset & Global Listeners
+       ========================= */
+    function resetGame() {
+      // Clear seed to generate new randomized puzzles
+      localStorage.removeItem('tu_ky_uc_seed');
+      state = defaultState();
+      saveState();
+      document.getElementById('reset-modal').classList.add('hidden');
+      document.getElementById('hint-box').classList.add('hidden');
+      document.getElementById('zoom-view').classList.add('hidden');
+      document.getElementById('cabinet-view').classList.remove('hidden');
+      renderCabinet();
+      renderInventory();
+      showToast('Đã đặt lại Tủ Ký Ức. Mật mã mới đã được sinh!');
+    }
+
+    document.getElementById('btn-back').addEventListener('click', closeDrawer);
+    document.getElementById('btn-hint').addEventListener('click', showNextHint);
+    document.getElementById('btn-close-hint').addEventListener('click', () => {
+      document.getElementById('hint-box').classList.add('hidden');
+    });
+
+    document.getElementById('btn-mute').addEventListener('click', (e) => {
+      const next = !Sound.isMuted();
+      Sound.setMuted(next);
+      e.currentTarget.textContent = next ? '🔇 Đã tắt' : '🔊 Âm thanh';
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-confirm-reset').addEventListener('click', resetGame);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDrawer();
+    });
+
+    // Init
+    renderCabinet();
+    renderInventory();
+  </script>
+</body>
+</html>
