@@ -297,6 +297,9 @@
       <button id="btn-hint" class="brass-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5" title="Gợi ý">
         <span>💡</span><span>Gợi ý</span>
       </button>
+      <button id="btn-share" class="brass-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5" title="Chia sẻ game">
+        <span>📤</span><span>Share</span>
+      </button>
       <button id="btn-mute" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-stone-900/80 border border-amber-500/35 text-amber-100 hover:bg-stone-800 transition" title="Bật/tắt âm thanh">
         🔊 Âm thanh
       </button>
@@ -1925,6 +1928,29 @@
       const next = !Sound.isMuted();
       Sound.setMuted(next);
       e.currentTarget.textContent = next ? '🔇 Đã tắt' : '🔊 Âm thanh';
+    });
+
+    document.getElementById('btn-share').addEventListener('click', async () => {
+      Sound.playBrassClick();
+      const shareData = {
+        title: 'Tủ Ký Ức — Web Puzzle Game',
+        text: 'Mở 6 ngăn kéo, giải đố Mastermind, Simon Says, cipher... Tìm Chìa khóa Vàng & Ngăn 7 bí mật! Chơi miễn phí:',
+        url: window.location.href
+      };
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+        } else {
+          // Fallback: copy to clipboard
+          await navigator.clipboard.writeText(window.location.href);
+          showToast('Đã copy link! Dán để chia sẻ.');
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          await navigator.clipboard.writeText(window.location.href);
+          showToast('Đã copy link! Dán để chia sẻ.');
+        }
+      }
     });
 
     document.getElementById('btn-reset').addEventListener('click', () => {
