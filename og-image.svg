@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <!-- Background gradient -->
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" style="stop-color:#1b120d"/>
+      <stop offset="50%" style="stop-color:#2a1911"/>
+      <stop offset="100%" style="stop-color:#120b08"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="20%" r="60%">
+      <stop offset="0%" style="stop-color:#ffcc78;stop-opacity:0.15"/>
+      <stop offset="100%" style="stop-color:#ffcc78;stop-opacity:0"/>
+    </radialGradient>
+    <linearGradient id="brass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#f3d78a"/>
+      <stop offset="50%" style="stop-color:#c99a3b"/>
+      <stop offset="100%" style="stop-color:#7a5818"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#573521"/>
+      <stop offset="50%" style="stop-color:#3d2416"/>
+      <stop offset="100%" style="stop-color:#2a180f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <ellipse cx="600" cy="100" rx="500" ry="200" fill="url(#glow)"/>
+
+  <!-- Cabinet -->
+  <g transform="translate(200, 80)">
+    <!-- Cabinet body -->
+    <rect x="0" y="0" width="800" height="470" rx="20" fill="url(#wood)" stroke="#24140c" stroke-width="12"/>
+    <!-- Wood grain -->
+    <g fill="rgba(255,255,255,0.02)">
+      <rect x="0" y="0" width="800" height="470">
+        <animate attributeName="height" from="0" to="470" dur="2s" fill="freeze"/>
+      </rect>
+    </g>
+
+    <!-- Drawers -->
+    <g fill="#3d2416" stroke="#22130b" stroke-width="4">
+      <!-- Row 1 -->
+      <rect x="40" y="40" width="220" height="120" rx="15"/>
+      <rect x="290" y="40" width="220" height="120" rx="15"/>
+      <rect x="540" y="40" width="220" height="120" rx="15"/>
+      <!-- Row 2 -->
+      <rect x="40" y="190" width="220" height="120" rx="15"/>
+      <rect x="290" y="190" width="220" height="120" rx="15"/>
+      <rect x="540" y="190" width="220" height="120" rx="15"/>
+      <!-- Row 3 (hidden drawer 7) -->
+      <rect x="290" y="340" width="220" height="100" rx="15" fill="#1a1a2e" stroke="#8b5cf6" stroke-width="3" stroke-dasharray="10,5" opacity="0.7"/>
+    </g>
+
+    <!-- Brass knobs -->
+    <g fill="url(#brass)">
+      <circle cx="150" cy="100" r="18"/>
+      <circle cx="400" cy="100" r="18"/>
+      <circle cx="650" cy="100" r="18"/>
+      <circle cx="150" cy="250" r="18"/>
+      <circle cx="400" cy="250" r="18"/>
+      <circle cx="650" cy="250" r="18"/>
+      <circle cx="400" cy="390" r="15" fill="#8b5cf6" opacity="0.8"/>
+    </g>
+
+    <!-- Symbols on knobs -->
+    <g font-size="28" text-anchor="middle" dominant-baseline="middle" fill="#2c1a06">
+      <text x="150" y="102">🌙</text>
+      <text x="400" y="102">⭐</text>
+      <text x="650" y="102">☀️</text>
+      <text x="150" y="252">⚙️</text>
+      <text x="400" y="252">◷</text>
+      <text x="650" y="252">✦</text>
+      <text x="400" y="392" font-size="20" fill="#f3d78a">✧</text>
+    </g>
+
+    <!-- Roman numerals -->
+    <g font-family="Georgia, serif" font-size="36" font-weight="bold" fill="url(#brass)" text-anchor="middle" dominant-baseline="middle">
+      <text x="150" y="55">I</text>
+      <text x="400" y="55">II</text>
+      <text x="650" y="55">III</text>
+      <text x="150" y="205">IV</text>
+      <text x="400" y="205">V</text>
+      <text x="650" y="205">VI</text>
+      <text x="400" y="355" fill="#8b5cf6" font-size="24">VII</text>
+    </g>
+  </g>
+
+  <!-- Title -->
+  <text x="600" y="580" text-anchor="middle" font-family="Georgia, serif" font-size="48" font-weight="bold" fill="#f6ebd4">Tủ Ký Ức</text>
+  <text x="600" y="615" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" fill="#c99a3b">Web Puzzle Game • Mastermind • Simon Says • Cipher • Hidden Drawer</text>
+</svg>
